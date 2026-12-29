@@ -100,11 +100,13 @@
       }).then(function (r) { return r.json(); }).then(function (d) {
         if (String(d.success) !== 'true') throw new Error();
         note.textContent = "You're on the list.";
+        window.cwsCount && window.cwsCount('signups');
         form.reset();
       }).catch(function () {
         note.textContent = "That didn't go through. Email smiles.dj@gmail.com to be added.";
       });
     });
   </script>
+  <script src="count.js"></script>
 </body>
 </html>
