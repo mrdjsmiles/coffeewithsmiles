@@ -18,16 +18,17 @@
     <h1>Coffee With Smiles.</h1>
     <p class="motto">Good coffee. Good house music. Good company.</p>
     <p class="intro">An invitation to slow down, enjoy your morning and discover the lighter side of house music. A new musical experience by Atlanta-based DJ and producer DJ Smiles.</p>
-    <p><a class="cta" id="play-preview" href="music.html">&#9654;&#xFE0E; Listen to the EP Preview</a></p>
+    <p><a class="cta" id="play-preview" href="music.html">&#9654;&#xFE0E; Listen Now</a></p>
     <p class="tagline when">Coming February 2027</p>
     <p class="label-line">Middle House Records</p>
     <form class="signup" id="signup">
       <input type="email" name="email" required placeholder="Your email" aria-label="Your email" autocomplete="email">
       <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none">
-      <button type="submit">Get notified when it drops</button>
+      <button type="submit">Notify Me</button>
       <p class="note" id="signup-note" role="status"></p>
     </form>
     <p class="host"><a href="mailto:smiles.dj@gmail.com?subject=Host%20Coffee%20With%20Smiles">Host Coffee With Smiles &rarr;</a></p>
+    <p class="host"><a href="https://www.instagram.com/smilesdj" target="_blank" rel="noopener">Follow on Instagram &rarr;</a></p>
     <div class="hero">
       <img src="cover.jpg" alt="Coffee With Smiles cover art - DJ Smiles with a teal coffee mug">
     </div>
@@ -39,6 +40,7 @@
     <button id="bg-close" type="button" aria-label="Stop music and close player" style="position:absolute;top:-12px;left:-12px;width:28px;height:28px;border-radius:50%;border:0;background:#222;color:#fff;font-size:18px;line-height:1;cursor:pointer">&times;</button>
     <div style="width:200px;height:200px;overflow:hidden"><div id="yt-player"></div></div>
     <button id="bg-sound" type="button" style="display:block;width:100%;margin-top:4px;padding:11px 0;border:0;border-radius:8px;background:#fff;color:#2e6e5c;font-weight:700;font-size:15px;cursor:pointer">&#128266; Tap for sound</button>
+    <p id="play-hint" role="status" style="margin:0;color:#fff;font-size:13px;font-weight:700;text-align:center;line-height:1.3"></p>
   </div>
   <style>body.home{padding-bottom:270px}</style>
   <script>
@@ -48,19 +50,37 @@
         width: 200, height: 200,
         host: 'https://www.youtube-nocookie.com',
         playerVars: { listType: 'playlist', list: 'PLaMV42U0EHbE', autoplay: 1, mute: 1, playsinline: 1, rel: 0 },
-        events: { onReady: function (e) { bgReady = true; e.target.setLoop(true); e.target.mute(); e.target.playVideo(); } }
+        events: {
+          onReady: function (e) { bgReady = true; e.target.setLoop(true); e.target.mute(); e.target.playVideo(); },
+          onStateChange: function () { syncSound(); }
+        }
       });
     }
     var soundBtn = document.getElementById('bg-sound');
+    var checkTimer;
+    function audible() { return bgReady && bgPlayer.getPlayerState() === 1 && !bgPlayer.isMuted(); }
+    function syncSound() {
+      var on = audible(), hint = document.getElementById('play-hint');
+      if (!soundBtn.isConnected) return;
+      soundBtn.innerHTML = on ? 'Mute' : '&#128266; Tap for sound';
+      if (on && hint) hint.textContent = '';
+    }
+    /* Some phones block sound started from outside the YouTube player. If so, ask for a tap on the video. */
+    function startSound(fromTop) {
+      if (!bgReady) return;
+      bgPlayer.unMute(); bgPlayer.setVolume(70);
+      if (fromTop) bgPlayer.playVideoAt(0); else bgPlayer.playVideo();
+      clearTimeout(checkTimer);
+      checkTimer = setTimeout(function () {
+        if (!bgReady || audible()) return;
+        bgPlayer.unMute();
+        document.getElementById('play-hint').textContent = 'Tap \u25B6 on the video to start the sound.';
+      }, 2500);
+    }
+    setInterval(syncSound, 1000);
     soundBtn.addEventListener('click', function () {
       if (!bgReady) return;
-      if (bgPlayer.isMuted() || bgPlayer.getPlayerState() !== 1) {
-        bgPlayer.unMute(); bgPlayer.setVolume(70); bgPlayer.playVideo();
-        soundBtn.textContent = 'Mute';
-      } else {
-        bgPlayer.mute();
-        soundBtn.innerHTML = '&#128266; Tap for sound';
-      }
+      if (audible()) { bgPlayer.mute(); setTimeout(syncSound, 300); } else startSound(false);
     });
     document.getElementById('bg-close').addEventListener('click', function () {
       if (bgReady) bgPlayer.destroy();
@@ -83,9 +103,8 @@
     document.getElementById('play-preview').addEventListener('click', function (e) {
       if (typeof bgReady === 'undefined' || !bgReady) return;
       e.preventDefault();
-      bgPlayer.unMute(); bgPlayer.setVolume(70); bgPlayer.playVideoAt(0);
-      var inl = document.querySelector('#bg-music.inline'); if (inl) inl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      document.getElementById('bg-sound').textContent = 'Mute';
+      startSound(true);
+      var inl = document.querySelector('#bg-music.inline'); if (inl) inl.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
     var SIGNUP_URL = 'https://formsubmit.co/ajax/smiles.dj@gmail.com';
     document.getElementById('signup').addEventListener('submit', function (e) {
