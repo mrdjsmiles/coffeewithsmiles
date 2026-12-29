@@ -17,13 +17,11 @@
   <main>
     <p class="eyebrow">ON ROTATION</p>
     <div class="page-head">
-      <h1>The music.</h1>
+      <h1>Coffee With Smiles.</h1>
       <p>House music, good coffee and good energy.</p>
     </div>
-    <div class="art">
-      <img src="cover.jpg" alt="Coffee With Smiles EP cover art">
-    </div>
-    <div id="listen" style="max-width:640px;margin:0 auto 44px;aspect-ratio:16/9">
+    <p class="cta-wrap"><button type="button" class="cta" id="play-preview">&#9654;&#xFE0E; Play EP Preview</button></p>
+    <div style="max-width:640px;margin:0 auto 44px;aspect-ratio:16/9">
       <iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=PLaMV42U0EHbE" title="Coffee With Smiles EP preview" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
     </div>
     <div class="rows">
@@ -46,5 +44,11 @@
   <footer>
     <span>Coffee with Smiles</span> &middot; DJ Smiles &middot; Middle House Records
   </footer>
+  <script>
+    document.getElementById('play-preview').addEventListener('click', function () {
+      var f = document.querySelector('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/videoseries?list=PLaMV42U0EHbE&autoplay=1&playsinline=1';
+    });
+  </script>
 </body>
 </html>

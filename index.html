@@ -15,13 +15,22 @@
     <a href="contact.html">CONTACT</a>
   </nav>
   <main>
-    <p class="eyebrow">A PROJECT BY DJ SMILES</p>
+    <h1>Coffee With Smiles.</h1>
+    <p class="motto">Good coffee. Good house music. Good company.</p>
+    <p class="intro">An invitation to slow down, enjoy your morning and discover the lighter side of house music. A new musical experience by Atlanta-based DJ and producer DJ Smiles.</p>
+    <p><a class="cta" id="play-preview" href="music.html">&#9654;&#xFE0E; Listen to the EP Preview</a></p>
+    <p class="tagline when">Coming February 2027</p>
+    <p class="label-line">Middle House Records</p>
+    <form class="signup" id="signup">
+      <input type="email" name="email" required placeholder="Your email" aria-label="Your email" autocomplete="email">
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none">
+      <button type="submit">Get notified when it drops</button>
+      <p class="note" id="signup-note" role="status"></p>
+    </form>
+    <p class="host"><a href="mailto:smiles.dj@gmail.com?subject=Host%20Coffee%20With%20Smiles">Host Coffee With Smiles &rarr;</a></p>
     <div class="hero">
       <img src="cover.jpg" alt="Coffee With Smiles cover art - DJ Smiles with a teal coffee mug">
     </div>
-    <p class="tagline">Coming February 2027</p>
-    <p class="label-line">Middle House Records</p>
-    <p style="margin-top:18px;font-weight:700"><a href="music.html#listen">Listen to the preview &rarr;</a></p>
   </main>
   <footer>
     <span>Coffee with Smiles</span> &middot; DJ Smiles &middot; Middle House Records
@@ -60,6 +69,42 @@
       document.body.style.paddingBottom = '0';
     });
   </script>
+  <script>
+    if (window.matchMedia('(max-width: 700px)').matches) {
+      var box = document.getElementById('bg-music'), hero = document.querySelector('.hero');
+      hero.parentNode.insertBefore(box, hero);
+      box.className = 'inline';
+      hero.style.display = 'none';
+      document.getElementById('bg-close').addEventListener('click', function () { hero.style.display = ''; });
+    }
+  </script>
   <script src="https://www.youtube.com/iframe_api"></script>
+  <script>
+    document.getElementById('play-preview').addEventListener('click', function (e) {
+      if (typeof bgReady === 'undefined' || !bgReady) return;
+      e.preventDefault();
+      bgPlayer.unMute(); bgPlayer.setVolume(70); bgPlayer.playVideoAt(0);
+      var inl = document.querySelector('#bg-music.inline'); if (inl) inl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      document.getElementById('bg-sound').textContent = 'Mute';
+    });
+    var SIGNUP_URL = 'https://formsubmit.co/ajax/smiles.dj@gmail.com';
+    document.getElementById('signup').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var form = e.target, note = document.getElementById('signup-note');
+      if (form._honey.value) return;
+      note.textContent = 'Sending...';
+      fetch(SIGNUP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ email: form.email.value, _subject: 'Coffee With Smiles release signup' })
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        if (String(d.success) !== 'true') throw new Error();
+        note.textContent = "You're on the list.";
+        form.reset();
+      }).catch(function () {
+        note.textContent = "That didn't go through. Email smiles.dj@gmail.com to be added.";
+      });
+    });
+  </script>
 </body>
 </html>
