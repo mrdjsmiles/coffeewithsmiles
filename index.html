@@ -26,5 +26,40 @@
   <footer>
     <span>Coffee with Smiles</span> &middot; DJ Smiles &middot; Middle House Records
   </footer>
+  <div id="bg-music" style="position:fixed;right:10px;bottom:10px;z-index:50;width:200px;background:#2e6e5c;border-radius:12px;padding:4px;box-shadow:0 6px 20px rgba(0,0,0,.25)">
+    <button id="bg-close" type="button" aria-label="Stop music and close player" style="position:absolute;top:-12px;left:-12px;width:28px;height:28px;border-radius:50%;border:0;background:#222;color:#fff;font-size:18px;line-height:1;cursor:pointer">&times;</button>
+    <div style="width:200px;height:200px;overflow:hidden"><div id="yt-player"></div></div>
+    <button id="bg-sound" type="button" style="display:block;width:100%;margin-top:4px;padding:11px 0;border:0;border-radius:8px;background:#fff;color:#2e6e5c;font-weight:700;font-size:15px;cursor:pointer">&#128266; Tap for sound</button>
+  </div>
+  <style>body.home{padding-bottom:270px}</style>
+  <script>
+    var bgPlayer, bgReady = false;
+    function onYouTubeIframeAPIReady() {
+      bgPlayer = new YT.Player('yt-player', {
+        width: 200, height: 200,
+        host: 'https://www.youtube-nocookie.com',
+        playerVars: { listType: 'playlist', list: 'PLaMV42U0EHbE', autoplay: 1, mute: 1, playsinline: 1, rel: 0 },
+        events: { onReady: function (e) { bgReady = true; e.target.setLoop(true); e.target.mute(); e.target.playVideo(); } }
+      });
+    }
+    var soundBtn = document.getElementById('bg-sound');
+    soundBtn.addEventListener('click', function () {
+      if (!bgReady) return;
+      if (bgPlayer.isMuted() || bgPlayer.getPlayerState() !== 1) {
+        bgPlayer.unMute(); bgPlayer.setVolume(70); bgPlayer.playVideo();
+        soundBtn.textContent = 'Mute';
+      } else {
+        bgPlayer.mute();
+        soundBtn.innerHTML = '&#128266; Tap for sound';
+      }
+    });
+    document.getElementById('bg-close').addEventListener('click', function () {
+      if (bgReady) bgPlayer.destroy();
+      bgReady = false;
+      document.getElementById('bg-music').remove();
+      document.body.style.paddingBottom = '0';
+    });
+  </script>
+  <script src="https://www.youtube.com/iframe_api"></script>
 </body>
 </html>
